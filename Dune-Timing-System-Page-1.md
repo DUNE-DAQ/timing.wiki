@@ -17,6 +17,11 @@ https://docs.google.com/document/d/1ZzANOtcAxRvrJcFqc5HzPNJcnqltBSxY0-tVWq_L9B4/
 Dune Timing System (DTS) control packet format and access:
 https://docs.google.com/document/d/181TYEbUh4RDb2Zcc482-2zpFgMqo8QBAtGhSHJ8C5Fg/edit?usp=sharing
 
+## Setting up the timing FMC instructions
+
+https://sparamesvaran.github.io/Dune-timing-documentation/Setting-up-the-FMC/
+
+
 ## Software repository
 
 Low-level C++ to the timing hardware: 
