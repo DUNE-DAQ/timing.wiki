@@ -31,7 +31,7 @@ https://github.com/DUNE-DAQ/daqconf/wiki
 
 
 
-!!! warning
+!!!warning
 	You will need access to CVMFS to follow the above instructions. 
 
 ### Firmware 
