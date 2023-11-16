@@ -29,10 +29,7 @@ To install this release you can find the instructions listed here.
 https://github.com/DUNE-DAQ/daqconf/wiki
 
 
-
-
-!!!warning
-	You will need access to CVMFS to follow the above instructions. 
+> 	You will need access to CVMFS to follow the above instructions. 
 
 ### Firmware 
 
@@ -83,8 +80,6 @@ You can use the above template, but you will need to edit the file to point to t
 
  ```	
 
-??? info 
-	``` python
 	Created device PRIMARY
 	Design 'master' on board 'pc069' on carrier 'nexus-video' with frequency 62.5 MHz
 	Resetting PRIMARY
@@ -158,8 +153,7 @@ dtsbutler -c connections.xml mst PRIMARY synctime
 
 ```
 
-??? info 
-	``` python
+
 		Created device PRIMARY
 	Design 'master' on board 'pc069' on carrier 'nexus-video' with frequency 62.5 MHz
 	----------------Hardware info----------------
@@ -187,8 +181,6 @@ dtsbutler -c connections.xml mst PRIMARY status
 
 ```
 
-??? info 
-	``` python
 	Design 'master' on board 'pc069' on carrier 'nexus-video' with frequency 62.5 MHz
 	----------------Hardware info----------------
 	+--------------------------+----------------+
