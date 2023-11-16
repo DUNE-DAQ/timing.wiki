@@ -56,7 +56,7 @@ Using Vivado or an alternative method, connect to the JTAG chain and program the
 !!! warning
 	Unless a specific IP address has been programmed on the FMC, RARP will be used to assign an IP address, i.e. the firwmare will use the Ethers file on the PC to assign IP addresses. You must edit this file to assign the MAC address of the baseboard (coming from the baseboard UID) to the IP you wish to assign it to. If you do not have RARP installed then you have to specify the IP via the COM port that the board is plugged into.
 
-##Setup the connections file
+## Setup the connections file
 
 A local connections file is the simplest method to ensure you connect to the correct board. A template of this file is listed here, called connections.xml
 
@@ -74,7 +74,7 @@ A local connections file is the simplest method to ensure you connect to the cor
 You can use the above template, but you will need to edit the file to point to the IP address assigned to the board. In addition the address table location has to point to the correct address table for the firmware you are using. The address table can be supplied by the timing development team when they instruct which firmware to use. 
 
 
-##Configuring the FMC for operation at 62.5MHz
+## Configuring the FMC for operation at 62.5MHz
 
  Reset the FMC with a 62.5 MHz clock file; this will output the clock. The PRIMARY in the command below has to be specified in your connections file, these DEVICE IDs have to match. 
 
@@ -254,7 +254,7 @@ dtsbutler -c connections.xml mst PRIMARY status
 	+----------+-------+
 	```
 
-##Configuring the endpoint
+## Configuring the endpoint
 
 First reset the Endpoint:
 
