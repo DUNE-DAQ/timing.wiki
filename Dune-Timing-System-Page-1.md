@@ -19,7 +19,7 @@ https://docs.google.com/document/d/181TYEbUh4RDb2Zcc482-2zpFgMqo8QBAtGhSHJ8C5Fg/
 
 ## Setting up the timing FMC instructions
 
-https://sparamesvaran.github.io/Dune-timing-documentation/Setting-up-the-FMC/
+https://github.com/DUNE-DAQ/timing/wiki/Setting-up-the-FMC
 
 
 ## Software repository
