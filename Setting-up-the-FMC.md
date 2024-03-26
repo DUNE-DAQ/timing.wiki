@@ -272,6 +272,6 @@ dtsbutler -c connections.xml mst ${MST} align apply-delay 2 0 0
 Check the status of the endpoint.
 
 ```
-dtsbutler -c connections.xml ept ${EPT} status
+dtsbutler -c connections.xml ept ${EPT} ${ID} status
 
 ```
