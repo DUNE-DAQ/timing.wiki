@@ -258,7 +258,7 @@ dtsbutler -c connections.xml io $EPT reset
 Enable the address you wish to, in this example we enable address 0x2. This will put the endpoint into status 0x6 (WAITING FOR DELAYS).
     
 ```
-dtsbutler -c connections.xml ept ${EPT} enable -a 2
+dtsbutler -c connections.xml ept ${EPT} ${ID} enable -a 2
 
 ```
 
