@@ -30,6 +30,9 @@ https://github.com/DUNE-DAQ/timing
 The collection of DUNE DAQ modules, which together form the timing control and monitoring DAQ application. 
 https://github.com/DUNE-DAQ/timinglibs
 
+Setup instructions for DUNEDAQ, which will give access to low-level debug tool `dtsbutler` 
+https://dune-daq-sw.readthedocs.io/en/latest/packages/daq-buildtools/#setup-of-daq-buildtools
+
 ## Firmware repository
 
 Please speak to a member of the timing team if you are unsure which firmware version to use for your setup. 
