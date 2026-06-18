@@ -1,26 +1,34 @@
-To enable testing and commissioning of the timing system, a timing FPGA mezzanine card(FMC) was designed and fabricated.  The FMC has SFP, Ethernet,  and  U.FL  connectors,  and  can  act  as  either  as  a  timing  master  or endpoint, depending on the firmware uploaded onto the carrier board FPGA. The carrier board can be either an Enclustra PX3/AX3 or a Digilent Nexsys Video card. There are different firmware images produced depending on which baseboard you have. 
+To enable testing and commissioning of the timing system, a timing FPGA mezzanine card (FMC) was designed and fabricated. The FMC has SFP, RJ45/HDMI, and U.FL connectors, and can act as either a timing master or endpoint, depending on the firmware uploaded onto the carrier board FPGA. The carrier board can be either an Enclustra PX3/AX3 or a Digilent Nexsys Video card. There are different firmware images which need to be used depending on which baseboard you have. 
 
 The following instructions will allow you to set up and control the timing FMC. 
 
-## What you should ask the Timing development team for:
-
-* The firmware version you should use for your particular application
-* The location of the associated address table
-
 ## Pre-requisites:
 
-### Hardware: 
+### Hardware:
 
-* Timing FMC hosted on an Enclustra Mars PM3  base  board  with  an  Enclustra  Mars  AX3  FPGA  module or Digilent Nexsys Video card
+* Timing FMC hosted on an Enclustra Mars PM3 base board with an Enclustra Mars AX3 FPGA module or Digilent Nexsys Video card
 * JTAG  cable
-* Linux machine (for control and firmware uploads) running CentOS 8 (though CentOS 7 still currently supported)
+* Linux machine (for control and firmware uploads) running Alma9
 
+### Firmware 
+The FPGA images for each firmware release are stored in an online repository, which can be accessed via the firmware release repository: [DTS firmware releases](https://gitlab.cern.ch/dune-daq/timing/dune-timing-firmware/-/releases), by following the `Images` link labelled `dts_fw_vX.X.X_bitfiles`, where `vX.X.X` represents the desired firmware version.
+
+#### Firmware version choice
+Unless advised by the DTS, the latest release of the `DTS` firmware should be used from the online repository.
+
+#### Firmware design choice
+The table below shows the identifiers of the firmware design required depending on whether a master or endpoint functionality is needed, and the `FMC` hardware version. 
+
+If you are still unsure which image to use after reading the table, please contact the Timing development team via the #timing-integration Slack channel on the DUNE workspace to check which version of the firmware to use.
+
+#### Loading firmware
+Untar the directory and there will be a list of files including the relevant bit files.
+Using Vivado or an alternative method, connect to the JTAG chain and program the FPGA with this firmware bit file. 
 
 ### Software: 
 
-The DUNE timing butler (dtsbutler) is a python-based command line tool which provides the functionality to control the timing FMC.
-The dtsbutler along with the timing software backend is part of the DUNE DAQ installation. In terms of which DAQ release to use, the following
-twiki page lists the most recent tags; in general the most recent tag here is the one to use. The release will begin with the text 'dunedaq-vX.X.X'.
+The DUNE DAQ software suite, provides a python-based command line tool, `dtsbutler`, which allows the timing FMC to be configured. The the `CLI` is found in the timing package, whose version ultimate the compatibility with a particular firmware release. The link to the correct version of the timing package can be found in the `Packages` section of the relevant firmware release. The `Package` link should follow the pattern `dts_fw_vX.X.X_software_timing_vY.Y.Y`
+
 
 https://github.com/DUNE-DAQ/daq-release/tags
 
@@ -31,27 +39,10 @@ https://github.com/DUNE-DAQ/daqconf/wiki
 
 > 	You will need access to CVMFS to follow the above instructions. 
 
-### Firmware 
+## FMC device network configuration
+`WARNING`
 
-Download the firmware bit file for the FMC which will allow the FMC to behave as a master timing unit - remember to download the file which corresponds to the baseboard you have. The file below corresponds to the Enclustra baseboard, which is the default and therefore is not specified in the title of the file. The file for the Nexsys baseboard is listed next. The below is an example only - please contact the Timing development team via the #timing-integration Slack channel on the DUNE workspace to check which version of the firmware to use. If you wish to use the endpoint as the Master to issue commands, the master firmware bitfile is the one to use. 
-
- ```
- wget https://pdts-fw.web.cern.ch/pdts-fw/ci/tags/v7.0.0/pipeline4610440/package/master_pc053d_v7-0-0_sha-3c684fa7_runner-slu9p8x4-project-19909-concurrent-0_221012_1128.tgz
- 
- ```
-
-
- ```
- wget https://pdts-fw.web.cern.ch/pdts-fw/ci/tags/v6.2.0/pipeline3416367/ouroboros_pc053d_nexys_video_v6-2-0_sha-91dc3cf5_runner-slu9p8x4-project-19909-concurrent-13_220106_1707.tgz
- 
- ```
-
-Untar the directory and there will be a list of files including the relevant bit files.
-Using Vivado or an alternative method, connect to the JTAG chain and program the FPGA with this firmware bit file. 
-
-
-!!! warning
-	Unless a specific IP address has been programmed on the FMC, RARP will be used to assign an IP address, i.e. the firwmare will use the Ethers file on the PC to assign IP addresses. You must edit this file to assign the MAC address of the baseboard (coming from the baseboard UID) to the IP you wish to assign it to. If you do not have RARP installed then you have to specify the IP via the COM port that the board is plugged into.
+Unless a specific IP address has been programmed on the FMC, RARP will be used to assign an IP address, i.e. the firwmare will use the Ethers file on the PC to assign IP addresses. You must edit this file to assign the MAC address of the baseboard (coming from the baseboard UID) to the IP you wish to assign it to. If you do not have RARP installed then you have to specify the IP via the COM port that the board is plugged into.
 
 ## Setup the connections file
 
@@ -71,7 +62,7 @@ A local connections file is the simplest method to ensure you connect to the cor
 You can use the above template, but you will need to edit the file to point to the IP address assigned to the board. In addition the address table location has to point to the correct address table for the firmware you are using. The address table can be supplied by the timing development team when they instruct which firmware to use. 
 
 
-## Configuring the FMC for operation at 62.5MHz
+## Configuring the FMC for operation as a timing master
 
  Reset the FMC with a 62.5 MHz clock file; this will output the clock. The PRIMARY in the command below has to be specified in your connections file, these DEVICE IDs have to match. 
 
@@ -246,16 +237,16 @@ dtsbutler -c connections.xml mst PRIMARY status
 	+----------+-------+
 	```
 
-## Configuring the endpoint
+## Configuring the FMC for operation as a timing endpoint
 
-First reset the Endpoint:
+First reset the device:
 
 ```
 dtsbutler -c connections.xml io $EPT reset
 
 ```
 
-Enable the address you wish to, in this example we enable address 0x2. This will put the endpoint into status 0x6 (WAITING FOR DELAYS).
+Enable the endpoint, and configure its address, in this example we use address 0x2. This will put the endpoint into status 0x6 (WAITING FOR DELAYS).
     
 ```
 dtsbutler -c connections.xml ept ${EPT} ${ID} enable -a 2
@@ -272,6 +263,12 @@ dtsbutler -c connections.xml mst ${MST} align apply-delay 2 0 0
 Check the status of the endpoint.
 
 ```
-dtsbutler -c connections.xml ept ${EPT} ${ID} status
+dtsbutler -c connections.xml ept ${EPT} 0 status
 
 ```
+
+
+## What you should ask the Timing development team for:
+
+* The firmware version you should use for your particular application
+* The location of the associated address table
