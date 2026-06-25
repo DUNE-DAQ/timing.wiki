@@ -19,22 +19,33 @@ Unless advised by the DTS, the latest release of the `DTS` firmware should be us
 #### Firmware design choice
 The table below shows the identifiers of the firmware design required depending on whether a master or endpoint functionality is needed, and the `FMC` hardware version. 
 
-If you are still unsure which image to use after reading the table, please contact the Timing development team via the #timing-integration Slack channel on the DUNE workspace to check which version of the firmware to use.
+If you are still unsure which image to use after reading the table, please contact the development team via the #timing-integration Slack channel on the DUNE workspace to check which firmware image should be used.
 
 #### Loading firmware
 Untar the directory and there will be a list of files including the relevant bit files.
 Using Vivado or an alternative method, connect to the JTAG chain and program the FPGA with this firmware bit file. 
 
-### Software: 
+### Software
 
-The DUNE DAQ software suite, provides a python-based command line tool, `dtsbutler`, which allows the timing FMC to be configured. The the `CLI` is found in the timing package, whose version ultimate the compatibility with a particular firmware release. The link to the correct version of the timing package can be found in the `Packages` section of the relevant firmware release. The `Package` link should follow the pattern `dts_fw_vX.X.X_software_timing_vY.Y.Y`
+The DUNE DAQ software suite, provides a python-based command line tool, `dtsbutler`, which allows the timing FMC to be configured. The `CLI` is found in the [timing package](https://github.com/DUNE-DAQ/timing), whose version ultimately determines compatibility with a particular firmware release. The link to the correct version of the `timing` package can be found in the `Packages` section of the relevant firmware release. The `Package` link should follow the pattern `dts_fw_vX.X.X_software_timing_vY.Y.Y`. The DUNE DAQ version, vZ.Z.Z, which should be used with `vY.Y.Y` of `timing`, can be found in the `timing` `Release notes`, under `Supported DUNE DAQ version`.
 
+Instructions for setting up a release work area can be found here: https://dune-daq-sw.readthedocs.io/en/latest/packages/daq-buildtools/#creating-a-work-area. 
 
-https://github.com/DUNE-DAQ/daq-release/tags
+For user convenience, the commands to set up an area with the latest `timing` and corresponding DUNE DAQ release (at time of writing) can be found below:
 
-To install this release you can find the instructions listed here. 
-
-https://github.com/DUNE-DAQ/daqconf/wiki
+```
+mkdir timing_work # choose your own directory name
+cd timing_work
+source /cvmfs/dunedaq.opensciencegrid.org/setup_dunedaq.sh
+setup_dbt latest
+# replace v5.6.0 with vZ.Z.Z as described in text
+dbt-create fddaq-v5.6.0-a9 timing_fmc_dune_daq_v560 # choose your own directory name
+cd timing_fmc_dune_daq_v560/sourcecode
+git clone https://github.com/DUNE-DAQ/timing.git v7.4.0 # replace v7.4.0 with vY.Y.Y as described in text
+cd ..
+source env.sh
+dbt-build
+```
 
 
 > 	You will need access to CVMFS to follow the above instructions. 
@@ -42,233 +53,69 @@ https://github.com/DUNE-DAQ/daqconf/wiki
 ## FMC device network configuration
 `WARNING`
 
-Unless a specific IP address has been programmed on the FMC, RARP will be used to assign an IP address, i.e. the firwmare will use the Ethers file on the PC to assign IP addresses. You must edit this file to assign the MAC address of the baseboard (coming from the baseboard UID) to the IP you wish to assign it to. If you do not have RARP installed then you have to specify the IP via the COM port that the board is plugged into.
+Unless a specific IP address has been programmed on the FMC, RARP will be used to assign an IP address, i.e. the firwmare will use the Ethers file on the PC to assign IP addresses. You must edit this file to assign the MAC address of the baseboard (coming from the FMC UID) to the IP you wish to assign it to. If you do not have RARP installed then you have to specify the IP via the COM port that the board is plugged into.
 
+`TODO: add PROM programming instructions`
 ## Setup the connections file
 
-A local connections file is the simplest method to ensure you connect to the correct board. A template of this file is listed here, called connections.xml
+The timing firmware and software use [IPBus](https://ipbus.web.cern.ch/) for communication. For each timing device, an entry needs to be created in what is known as `connections` file (usually named `connections.xml`). This connection entry contains all the information the `timing` software needs to be able to correctly communicate with the `timing` device.
 
-  ```
+An example of a `connections` file is shown below, containing an entry for the firmware design `boreas` running on an `pc069a/b/c`. Each entry component is discussed in more detail below.
 
-	<?xml version="1.0" encoding="UTF-8"?>
-
+```
 	<connections>
-  	<connection id="PRIMARY"             uri="ipbusudp-2.0://192.168.200.16:50001" address_table="file://${TIMING_SHARE}/config/etc/addrtab/v7xx/master_fmc/top.xml" />
+  	<connection id="BOREAS"             uri="ipbusudp-2.0://192.168.200.16:50001" address_table="file://${TIMING_SHARE}/config/etc/addrtab/v7xx/boreas_fmc/top_fmc.xml" />
 	</connections>
+```
 
- 
- ```
-
-You can use the above template, but you will need to edit the file to point to the IP address assigned to the board. In addition the address table location has to point to the correct address table for the firmware you are using. The address table can be supplied by the timing development team when they instruct which firmware to use. 
+### Connection entry components
+* `id`: label for device, this is passed as an argument to the `timing` `CLI`, along with the path to the `connections.xml` file
+* `uri`: network location of timing device; usually you will just need to edit the IP address following `ipbusudp-2.0://`
+* `address_table`: a map of the firmware registers, and their addresses; this is firmware design specific and will the address maps are not compatible with one another
 
 
 ## Configuring the FMC for operation as a timing master
-
- Reset the FMC with a 62.5 MHz clock file; this will output the clock. The PRIMARY in the command below has to be specified in your connections file, these DEVICE IDs have to match. 
-
- ```
- dtsbutler -c connections.xml io PRIMARY reset  
-
- ```	
-
-	Created device PRIMARY
-	Design 'master' on board 'pc069' on carrier 'nexus-video' with frequency 62.5 MHz
-	Resetting PRIMARY
-	2023-Jun-07 14:49:11,171 LOG [dunedaq::timing::FMCIONode::reset(...) at /users/wx21978/projects/timing/daq_4.0.0/sourcecode/timing/src/FMCIONode.cpp:85] PLL configuration file : /home/wx21978/projects/timing/temp/pc069_clock_file.txt
-	2023-Jun-07 14:49:13,570 LOG [dunedaq::timing::FMCIONode::reset(...) at /users/wx21978/projects/timing/daq_4.0.0/sourcecode/timing/src/FMCIONode.cpp:118] Reset done
-	----------------Hardware info----------------
-	+--------------------------+----------------+
-	|        Board type        |      pc069     |
-	|      Board revision      |     pc069a     |
-	|         Board UID        | 0x803428749c04 |
-	|       Carrier type       |   nexus-video  |
-	|        Design type       |     master     |
-	| Firmware frequency [MHz] |    62.500000   |
-	+--------------------------+----------------+
-
-	------FMC IO state-----
-	+-------------+-------+
-	|   Register  | Value |
-	+-------------+-------+
-	|   cdr_lol   |  0x0  |
-	|   cdr_los   |  0x0  |
-	|   mmcm_ok   |  0x1  |
-	| mmcm_sticky |  0x0  |
-	|   sfp_flt   |  0x0  |
-	|   sfp_los   |  0x1  |
-	+-------------+-------+
-
-
-	PLL Clock frequency measurement:
-	PLL freq: 250.002006528
-	CDR freq: 0
-	SMPL freq: 0
-
-
-	PLL configuration id   : 069a_mst
-	-------PLL information------
-	+-----------------+--------+
-	|     Register    |  Value |
-	+-----------------+--------+
-	|   Device grade  |   0x0  |
-	| Device revision |   0x0  |
-	|   Part number   | 0x5395 |
-	+-----------------+--------+
-
-	----------PLL state----------
-	+-------------------+-------+
-	|      Register     | Value |
-	+-------------------+-------+
-	|      CAL_PLL      |  0x0  |
-	|        HOLD       |  0x1  |
-	|        LOL        |  0x1  |
-	|        LOS        |  0x0  |
-	|      LOSXAXB      |  0x0  |
-	|    LOSXAXB_FLG    |  0x1  |
-	|        OOF        |  0x0  |
-	|    OOF (sticky)   |  0xf  |
-	|   SMBUS_TIMEOUT   |  0x0  |
-	| SMBUS_TIMEOUT_FLG |  0x0  |
-	|      SYSINCAL     |  0x0  |
-	|    SYSINCAL_FLG   |  0x1  |
-	|      XAXB_ERR     |  0x0  |
-	|    XAXB_ERR_FLG   |  0x1  |
-	+-------------------+-------+
-
-	```
-
-Set the time of the FMC master block:
-
+Run the following commands to configure the master block in designs which have one (e.g. `BOREAS`)
 ```
-dtsbutler -c connections.xml mst PRIMARY synctime
-
+dtsbutler -c connections.xml io BOREAS reset #configure PLL, reset firmware logic
+dtsbutler -c connections.xml mst PRIMARY synctime kSoftware #initialise the timestamp counter with current machine time
 ```
 
-
-		Created device PRIMARY
-	Design 'master' on board 'pc069' on carrier 'nexus-video' with frequency 62.5 MHz
-	----------------Hardware info----------------
-	+--------------------------+----------------+
-	|        Board type        |      pc069     |
-	|      Board revision      |     pc069a     |
-	|         Board UID        | 0x803428749c04 |
-	|       Carrier type       |   nexus-video  |
-	|        Design type       |     master     |
-	| Firmware frequency [MHz] |    62.500000   |
-	+--------------------------+----------------+
-
-	Master FW rev: v7.0.0, channels: 5
-	2023-Jun-08 11:34:18,205 LOG [dunedaq::timing::MasterNode::sync_timestamp(...) at /users/wx21978/projects/timing/daq_4.0.0/sourcecode/timing/src/MasterNode.cpp:295] Reading old timestamp: 0x9c4b92cd, Thu, 01 Jan 1970 01:00:41 +0000
-	2023-Jun-08 11:34:18,207 LOG [dunedaq::timing::MasterNode::sync_timestamp(...) at /users/wx21978/projects/timing/daq_4.0.0/sourcecode/timing/src/MasterNode.cpp:298] Setting new timestamp: 0x1766a8929416240, Thu, 08 Jun 2023 11:34:18 +0000
-	2023-Jun-08 11:34:18,207 LOG [dunedaq::timing::MasterNode::sync_timestamp(...) at /users/wx21978/projects/timing/daq_4.0.0/sourcecode/timing/src/MasterNode.cpp:303] Reading new timestamp: 0x1766a8929416e22, Thu, 08 Jun 2023 11:34:18 +0000
-	2023-Jun-08 11:34:18,207 LOG [dunedaq::timing::MasterNode::sync_timestamp(...) at /users/wx21978/projects/timing/daq_4.0.0/sourcecode/timing/src/MasterNode.cpp:306] Timestamp broadcast enabled
-	```
-
-
-Check status of timing master - - the TimeSync cnts number in the final table below shows the number of pulses sent.
-
 ```
-dtsbutler -c connections.xml mst PRIMARY status 
-
+TODO: example command output
 ```
 
-	Design 'master' on board 'pc069' on carrier 'nexus-video' with frequency 62.5 MHz
-	----------------Hardware info----------------
-	+--------------------------+----------------+
-	|        Board type        |      pc069     |
-	|      Board revision      |     pc069a     |
-	|         Board UID        | 0x803428749c04 |
-	|       Carrier type       |   nexus-video  |
-	|        Design type       |     master     |
-	| Firmware frequency [MHz] |    62.500000   |
-	+--------------------------+----------------+
-
-	Master FW rev: v7.0.0, channels: 5
-	Timestamp: 0x1766a893ba5014a -> Thu, 08 Jun 2023 11:34:22 +0000
-
-	Master global controls
-	+------------+-------+
-	|  Register  | Value |
-	+------------+-------+
-	|  clr_ctrs  |  0x0  |
-	|   resync   |  0x0  |
-	| resync_cdr |  0x0  |
-	|    ts_en   |  0x1  |
-	+------------+-------+
-	--Master global state-
-	+------------+-------+
-	|  Register  | Value |
-	+------------+-------+
-	| cdr_locked |  0x0  |
-	|  ctrs_rdy  |  0x1  |
-	|   rx_rdy   |  0x0  |
-	|   ts_err   |  0x0  |
-	|   tx_err   |  0x0  |
-	+------------+-------+
-
-	--------------Cmd gen counters--------------
-	+------+-----------------+-----------------+
-	|      | Accept counters | Reject counters |
-	+------+-----------------+-----------------+
-	| Chan |  cnts  |   hex  |  cnts  |   hex  |
-	+------+--------+--------+--------+--------+
-	|  0x0 |    0   |   0x0  |    0   |   0x0  |
-	|  0x1 |    0   |   0x0  |    0   |   0x0  |
-	|  0x2 |    0   |   0x0  |    0   |   0x0  |
-	|  0x3 |    0   |   0x0  |    0   |   0x0  |
-	|  0x4 |    0   |   0x0  |    0   |   0x0  |
-	+------+--------+--------+--------+--------+
-
-	--Master cmd counters (>0)-
-	+-----+-------------------+
-	|     | Sent cmd counters |
-	+-----+-------------------+
-	| Cmd |   cnts  |   hex   |
-	+-----+---------+---------+
-	| 0x0 |    4    |   0x4   |
-	+-----+---------+---------+
-
-	-Master acmd buffer-
-	+----------+-------+
-	| Register | Value |
-	+----------+-------+
-	|   ready  |  0x1  |
-	|  timeout |  0x0  |
-	+----------+-------+
-	```
-
-## Configuring the FMC for operation as a timing endpoint
-
-First reset the device:
-
+## Checking the FMC master status
+Run the following commands to configure the master block in designs which have one (e.g. `BOREAS`)
 ```
-dtsbutler -c connections.xml io $EPT reset
-
+dtsbutler -c connections.xml io BOREAS clk-status #print status of PLL and other IO components
+dtsbutler -c connections.xml mst PRIMARY synctime kSoftware #print registers and counter values in master block
 ```
 
-Enable the endpoint, and configure its address, in this example we use address 0x2. This will put the endpoint into status 0x6 (WAITING FOR DELAYS).
-    
 ```
-dtsbutler -c connections.xml ept ${EPT} ${ID} enable -a 2
-
+TODO: example command output
+TODO: short text explaining key variables to check
 ```
-
-Apply the timing delays, the first digit is the address, the second and third are coarse and fine delay parameters.
+## Configuring the endpoint block within a design which has one
+Run the following commands to configure the master block in designs which have one (e.g. `hades`)
 
 ```
-dtsbutler -c connections.xml mst ${MST} align apply-delay 2 0 0
-
+dtsbutler -c connections.xml io HADES reset #configure PLL, reset firmware logic
+dtsbutler -c connections.xml ept HADES 0 enable -a 0x2 #enable the endpoint, and configure its address, in this example we use address 0x2
 ```
-
+ 
+```
+TODO: example command output
+```
+## Checking the endpoint block status
 Check the status of the endpoint.
 
 ```
-dtsbutler -c connections.xml ept ${EPT} 0 status
-
+dtsbutler -c connections.xml io HADES clk-status #print status of PLL and other IO components
+dtsbutler -c connections.xml ept HADES 0 status #print registers and counter values in endpoint block
 ```
 
-
-## What you should ask the Timing development team for:
-
-* The firmware version you should use for your particular application
-* The location of the associated address table
+```
+TODO: example command output
+TODO: short text explaining key variables to check
+```
