@@ -2,7 +2,7 @@ To enable testing and commissioning of the timing system, a timing FPGA mezzanin
 
 The following instructions will allow you to set up and control the timing FMC. 
 
-## Pre-requisites:
+## Prerequisites:
 
 ### Hardware:
 
@@ -16,13 +16,35 @@ The FPGA images for each firmware release are stored in an online repository, wh
 #### Firmware version choice
 Unless advised by the DTS, the latest release of the `DTS` firmware should be used from the online repository.
 
-#### Firmware design choice
-The table below shows the identifiers of the firmware design required depending on whether a master or endpoint functionality is needed, and the `FMC` hardware version. 
+#### Firmware image choice
+This section aims to describe the procedure for identifying the correct firmware image based on the available hardware devices, and required firmware functionality, e.g. master transmitting signal for detector electronics endpoint integration. The section is broken down in 3 parts which describe the mapping between `design`, `FMC`, `FPGA` labels used in the following section, and the available FMC and FPGA baseboard hardware options discussed in the text.
 
-If you are still unsure which image to use after reading the table, please contact the development team via the #timing-integration Slack channel on the DUNE workspace to check which firmware image should be used.
+If you are still unsure which image to use after reading this section, please contact the development team via the #timing-integration Slack channel on the DUNE workspace to check which firmware image should be used.
+
+##### `design` key-value pairs
+The table below shows the identifiers of the firmware `design` required depending on whether a master or endpoint functionality is needed.
+
+| design | Master block IO | Endpoint block IO | Address map path | firmware image prefix |
+|-------|-----|------------|------------|------------|
+| boreas| SFP TX/RX | LOCAL RX/TX | ${TIMING_SHARE}/config/etc/addrtab/v7xx/boreas_fmc/top_fmc.xml | boreas_`FMC`_`FPGA`_vX-X-X
+| hades  | N  | SFP TX/RX | ${TIMING_SHARE}/config/etc/addrtab/v7xx/hades_fmc/top_fmc.xml | hades_`FMC`_`FPGA`_vX-X-X
+
+For example, the firmware image for the `v7.8.0` `boreas` design on `pc069c` + `Digilent Nexys Video` is `boreas_pc069a_nexys_v7-8-0`_sha-8daeb69e_runner-qewjhu31a-project-19909-concurrent-2_260617_1211.tgz found at: [v7.8.0 boreas pc069a nexys image](https://pdts-fw.web.cern.ch/pdts-fw/index.php?p=tags%2Fv7.8.0%2Fpipeline15051939&view=boreas_pc069a_nexys_v7-8-0_sha-8daeb69e_runner-qewjhu31a-project-19909-concurrent-2_260617_1211.tgz).
+
+##### `FMC` key-value pairs
+| Key | Value|Notes| 
+|-------|-----|-----|
+| `pc053d`| FMC board versions pc053d/e| Not compatible with pc053a/b/c which is not supported.|
+| `pc069a`  | FMC board versions pc069a/b/c | N/A |
+
+##### `FPGA` key-value pairs
+| Key | Value|Notes| 
+|-------|-----|-----|
+| `nexys`|Digilent Nexys Video (Artix-7 A200)| |
+| `pc069a`  | FMC board versions pc069a/b/c | Not compatible with certain pc069c builds.|
 
 #### Loading firmware
-Untar the directory and there will be a list of files including the relevant bit files.
+Untar the directory and there will be a list of files including the firmware `.bit` file, and `.mcs` file for FPGA configuration memory programming.
 Using Vivado or an alternative method, connect to the JTAG chain and program the FPGA with this firmware bit file. 
 
 ### Software
