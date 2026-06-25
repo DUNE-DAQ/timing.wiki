@@ -10,6 +10,10 @@ The following instructions will allow you to set up and control the timing FMC.
 * JTAG  cable
 * Linux machine (for control and firmware uploads) running Alma9
 
+```
+N.B. Certain pc069c assembly builds are not compatible with the Digilent Nexys Video FPGA board.
+```
+
 ### Firmware 
 The FPGA images for each firmware release are stored in an online repository, which can be accessed via the firmware release repository: [DTS firmware releases](https://gitlab.cern.ch/dune-daq/timing/dune-timing-firmware/-/releases), by following the `Images` link labelled `dts_fw_vX.X.X_bitfiles`, where `vX.X.X` represents the desired firmware version.
 
@@ -35,13 +39,13 @@ For example, the firmware image for the `v7.8.0` `boreas` design on `pc069c` + `
 | Key | Value|Notes| 
 |-------|-----|-----|
 | `pc053d`| FMC board versions pc053d/e| Not compatible with pc053a/b/c which is not supported.|
-| `pc069a`  | FMC board versions pc069a/b/c | N/A |
+| `pc069a`  | FMC board versions pc069a/b/c |-|
 
 ##### `FPGA` key-value pairs
 | Key | Value|Notes| 
 |-------|-----|-----|
-| `nexys`|Digilent Nexys Video (Artix-7 A200)| |
-| `enclustra`  | Enclustra Mars PM3 baseboard + AX3 (Artix-7 A35) FPGA module | Not compatible with certain pc069c builds.|
+| `nexys`|Digilent Nexys Video (Artix-7 A200)|-|
+| `enclustra`  | Enclustra Mars PM3 baseboard + AX3 (Artix-7 A35) FPGA module |-|
 
 #### Loading firmware
 Untar the directory and there will be a list of files including the firmware `.bit` file, and `.mcs` file for FPGA configuration memory programming.
