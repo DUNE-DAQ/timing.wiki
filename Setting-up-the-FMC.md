@@ -27,7 +27,7 @@ The table below shows the identifiers of the firmware `design` required dependin
 | design | Master block IO | Endpoint block IO | Address map path | firmware image prefix |
 |-------|-----|------------|------------|------------|
 | boreas| SFP TX/RX | LOCAL RX/TX | ${TIMING_SHARE}/config/etc/addrtab/v7xx/boreas_fmc/top_fmc.xml | boreas_`FMC`_`FPGA`_vX-X-X
-| hades  | N  | SFP TX/RX | ${TIMING_SHARE}/config/etc/addrtab/v7xx/hades_fmc/top_fmc.xml | hades_`FMC`_`FPGA`_vX-X-X
+| hades  | N/A  | SFP TX/RX | ${TIMING_SHARE}/config/etc/addrtab/v7xx/hades_fmc/top_fmc.xml | hades_`FMC`_`FPGA`_vX-X-X
 
 For example, the firmware image for the `v7.8.0` `boreas` design on `pc069c` + `Digilent Nexys Video` is `boreas_pc069a_nexys_v7-8-0`_sha-8daeb69e_runner-qewjhu31a-project-19909-concurrent-2_260617_1211.tgz found at: [v7.8.0 boreas pc069a nexys image](https://pdts-fw.web.cern.ch/pdts-fw/index.php?p=tags%2Fv7.8.0%2Fpipeline15051939&view=boreas_pc069a_nexys_v7-8-0_sha-8daeb69e_runner-qewjhu31a-project-19909-concurrent-2_260617_1211.tgz).
 
@@ -41,7 +41,7 @@ For example, the firmware image for the `v7.8.0` `boreas` design on `pc069c` + `
 | Key | Value|Notes| 
 |-------|-----|-----|
 | `nexys`|Digilent Nexys Video (Artix-7 A200)| |
-| `pc069a`  | FMC board versions pc069a/b/c | Not compatible with certain pc069c builds.|
+| `enclustra`  | Enclustra Mars PM3 baseboard + AX3 (Artix-7 A35) FPGA module | Not compatible with certain pc069c builds.|
 
 #### Loading firmware
 Untar the directory and there will be a list of files including the firmware `.bit` file, and `.mcs` file for FPGA configuration memory programming.
